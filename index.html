@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kantin prasmanan di Pontianak Selatan. Lihat pilihan menu, jam buka, dan lokasi Kantin Devina.">
+  <meta name="theme-color" content="#234C36">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="Kantin Devina">
+  <meta property="og:title" content="Kantin Devina | Kantin Prasmanan Pontianak">
+  <meta property="og:description" content="Makan Enak, Hemat, dan Bebas Pilih. Lihat menu, jam buka, dan lokasi Kantin Devina.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <title>Kantin Devina | Kantin Prasmanan Pontianak</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip" href="#utama">Ke konten utama</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">Kantin<span> Devina</span></a>
+      <nav aria-label="Navigasi utama">
+        <a href="/menu">Menu</a>
+        <a href="#tentang">Tentang</a>
+        <a href="#lokasi">Lokasi</a>
+      </nav>
+    </div>
+  </header>
+  <main id="utama" tabindex="-1">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div>
+          <p class="eyebrow">Kantin prasmanan · Pontianak</p>
+          <h1 id="tagline">Makan Enak, Hemat, dan Bebas Pilih.</h1>
+          <p class="hero-copy">Pilih lauk dan porsi sesuai selera di <span data-business>Kantin Devina</span>.</p>
+          <div class="actions">
+            <a class="button" href="/menu">Lihat menu <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7 7 7 7-7"/></svg></a>
+            <a class="button outline" href="#lokasi">Lihat lokasi <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="plate"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </section>
+    <div class="wrap">
+      <p id="promo-status" class="status" role="status" hidden></p>
+      <section id="promos" class="section" aria-labelledby="promo-title" hidden>
+        <h2 id="promo-title">Promo</h2>
+        <div id="promo-list" class="grid"></div>
+      </section>
+      <section id="menu" class="section" aria-labelledby="menu-title">
+        <h2 id="menu-title">Pilihan Menu</h2>
+        <p>Lihat pilihan lauk, status ketersediaan, dan informasi harga di katalog.</p>
+        <a class="button outline" href="/menu">Buka katalog menu</a>
+      </section>
+      <section id="tentang" class="section about" aria-labelledby="about-title">
+        <div>
+          <p class="eyebrow">Tentang kami</p>
+          <h2 id="about-title">Kantin Prasmanan</h2>
+        </div>
+        <div>
+          <p id="description">Kantin Devina adalah kantin prasmanan di Pontianak Selatan dengan pilihan lauk dan porsi sesuai selera.</p>
+          <ul class="benefits">
+            <li>Bebas pilih lauk</li>
+            <li>Atur porsi sesuai selera</li>
+          </ul>
+        </div>
+      </section>
+      <section id="lokasi" class="section location" aria-labelledby="location-title">
+        <div class="location-details">
+          <p class="eyebrow">Informasi kunjungan</p>
+          <h2 id="location-title">Lokasi &amp; Jam Buka</h2>
+          <h3>Alamat</h3>
+          <address id="address">Jl. Letjen Soeprapto No. 19, RT 03/RW 34, Kelurahan Benua Melayu Darat, Kecamatan Pontianak Selatan, Kota Pontianak, Kalimantan Barat 78122</address>
+          <h3>Jam operasional</h3>
+          <p id="hours">06.00–22.00 WIB</p>
+          <a class="button outline" id="maps-link" hidden>Buka di Google Maps</a>
+          <p id="settings-status" class="status" role="status" hidden></p>
+        </div>
+        <iframe id="location-map" class="location-map" title="Peta alamat Kantin Devina di Google Maps"
+          width="560" height="360" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" data-business href="/">Kantin Devina</a>
+      <nav id="contact-links" class="footer-links" aria-label="Kontak Kantin Devina" hidden></nav>
+    </div>
+    <div class="wrap">
+      <section class="developer-promo" aria-labelledby="developer-title">
+        <div>
+          <p class="eyebrow">DannShop Digital Integrasi</p>
+          <h2 id="developer-title">Butuh website untuk usaha Anda?</h2>
+          <p>Kami membuat website untuk memperkenalkan usaha, menampilkan produk atau layanan, dan memudahkan pelanggan menghubungi Anda.</p>
+        </div>
+        <nav id="developer-links" class="developer-actions" aria-label="Kontak DannShop Digital Integrasi" hidden></nav>
+      </section>
+      <div class="developer-credit"><small>Developed by DannShop Digital Integrasi</small></div>
+    </div>
+  </footer>
+  <script type="module" src="/assets/js/public.js"></script>
+</body>
+</html>

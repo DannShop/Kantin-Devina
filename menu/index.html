@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lihat pilihan lauk prasmanan, status ketersediaan, dan informasi harga menu Kantin Devina.">
+  <meta name="theme-color" content="#234C36">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="Kantin Devina">
+  <meta property="og:title" content="Menu | Kantin Devina">
+  <meta property="og:description" content="Lihat pilihan lauk prasmanan, status ketersediaan, dan informasi harga menu Kantin Devina.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <title>Menu | Kantin Devina</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip" href="#utama">Ke konten utama</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">Kantin<span> Devina</span></a>
+      <nav aria-label="Navigasi utama">
+        <a href="/menu" aria-current="page">Menu</a>
+        <a href="/#tentang">Tentang</a>
+        <a href="/#lokasi">Lokasi</a>
+      </nav>
+    </div>
+  </header>
+  <main id="utama" class="wrap section" tabindex="-1" aria-labelledby="menu-title">
+    <p class="eyebrow">Katalog prasmanan</p>
+    <h1 id="menu-title" class="page-title">Pilihan Menu</h1>
+    <p>Harga menyesuaikan lauk dan porsi untuk menu dengan harga variabel.</p>
+    <div id="menu-filters" class="filters" role="group" aria-label="Filter kategori" hidden></div>
+    <p id="menu-status" class="status" role="status">Katalog belum tersedia.</p>
+    <div id="menu-list" class="grid"></div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" data-business href="/">Kantin Devina</a>
+      <nav id="contact-links" class="footer-links" aria-label="Kontak Kantin Devina" hidden></nav>
+    </div>
+  </footer>
+  <script type="module" src="/assets/js/public.js"></script>
+</body>
+</html>

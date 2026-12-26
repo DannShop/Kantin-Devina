@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#234C36">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <title>Admin | Kantin Devina</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip" href="#utama">Ke konten utama</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">Kantin Devina</a>
+      <button id="logout" class="button outline" type="button" hidden>Keluar</button>
+    </div>
+  </header>
+  <main class="wrap section" id="utama" tabindex="-1">
+    <h1 class="admin-title">Admin Kantin Devina</h1>
+    <p id="auth-status" class="status" role="status">Memeriksa sesi…</p>
+    <form id="login" class="editor" hidden>
+      <h2>Masuk</h2>
+      <label>Email<input name="email" type="email" maxlength="254" autocomplete="username" required></label>
+      <label>Kata sandi<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button" type="submit">Masuk</button>
+    </form>
+    <div id="cms" hidden>
+      <dl id="stats" class="stats" aria-label="Ringkasan dashboard"></dl>
+      <nav class="filters" id="sections" aria-label="Bagian pengelolaan"></nav>
+      <p id="cms-status" class="status" role="status" tabindex="-1" hidden></p>
+      <section class="section" aria-labelledby="panel-title">
+        <h2 id="panel-title"></h2>
+        <div id="content"></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/assets/js/admin.js"></script>
+</body>
+</html>
