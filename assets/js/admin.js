@@ -1,6 +1,7 @@
 import { connect, readRows, mediaUrl, httpsUrl, status, element, MEDIA_BUCKET, SETTINGS_ID } from "./shared.js";
 
 const find = (id) => document.getElementById(id);
+const authView = find("auth-view");
 const login = find("login");
 const logout = find("logout");
 const cms = find("cms");
@@ -89,6 +90,7 @@ function showLogin(message, error = false) {
   stats.replaceChildren();
   sections.replaceChildren();
   logout.hidden = true;
+  authView.hidden = false;
   login.hidden = !client;
   status(authStatus, message, error);
 }
@@ -121,15 +123,25 @@ async function authorize(user) {
   const { data, error } = await client.from("profiles").select("id").eq("id", user.id).eq("role", "admin").maybeSingle();
   if (error || !data) {
     await client.auth.signOut({ scope: "local" });
-    showLogin(error ? "Peran admin belum dapat diperiksa." : "Akun ini belum diberi akses admin.", true);
+    let message = "Akun ini belum diberi akses admin. Periksa peran pada profil akun di Supabase.";
+    if (error?.code === "42P01" || error?.code === "PGRST205") {
+      message = "Tabel profil belum ditemukan. Periksa apakah migration SQL sudah dijalankan di proyek Supabase ini.";
+    } else if (error?.code === "42501") {
+      message = "Pembacaan profil ditolak. Periksa grant dan kebijakan RLS dari migration.";
+    } else if (error) {
+      message = "Peran admin belum dapat diperiksa. Coba lagi atau periksa konfigurasi proyek Supabase.";
+    }
+    showLogin(message, true);
     return;
   }
   adminId = user.id;
   viewVersion++;
-  login.hidden = true;
+  const focusDashboard = authView.contains(document.activeElement);
+  authView.hidden = true;
   logout.hidden = false;
   cms.hidden = false;
   status(authStatus);
+  if (focusDashboard) find("dashboard-title").focus();
   await refresh();
 }
 
@@ -413,22 +425,42 @@ async function run(action) {
   }
 }
 
+function signInErrorMessage(error) {
+  switch (error?.code) {
+    case "email_not_confirmed":
+      return "Email belum dikonfirmasi. Selesaikan konfirmasi di Supabase sebelum masuk.";
+    case "email_provider_disabled":
+      return "Login email belum aktif. Periksa provider Email di Supabase.";
+    case "over_request_rate_limit":
+      return "Terlalu banyak percobaan masuk. Tunggu sebentar sebelum mencoba lagi.";
+  }
+  if (error?.status === 401 || error?.message === "Invalid API key") {
+    return "Supabase menolak permintaan masuk. Pastikan URL dan publishable key berasal dari proyek yang sama.";
+  }
+  if (error?.name === "AuthRetryableFetchError" || error?.status >= 500) {
+    return "Koneksi ke Supabase terganggu. Periksa koneksi dan coba lagi.";
+  }
+  return "Gagal masuk. Periksa email dan kata sandi.";
+}
+
 login.addEventListener("submit", async (event) => {
   event.preventDefault();
   const submit = login.querySelector("button");
   if (!client || submit.disabled) return;
   const { email, password } = Object.fromEntries(new FormData(login));
   submit.disabled = true;
+  submit.textContent = "Sedang masuk…";
   status(authStatus, "Memeriksa kredensial…");
   try {
     const { data, error } = await client.auth.signInWithPassword({ email: email.trim(), password });
-    if (error || !data.user) showLogin("Gagal masuk. Periksa email dan kata sandi.", true);
+    if (error || !data?.user) showLogin(signInErrorMessage(error), true);
     else await authorize(data.user);
   } catch {
     showLogin("Login belum dapat diproses. Coba lagi.", true);
   } finally {
     login.elements.namedItem("password").value = "";
     submit.disabled = false;
+    submit.textContent = "Masuk";
   }
 });
 

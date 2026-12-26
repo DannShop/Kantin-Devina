@@ -9,25 +9,40 @@
   <title>Admin | Kantin Devina</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/admin-login.css">
 </head>
 <body>
   <a class="skip" href="#utama">Ke konten utama</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/">Kantin Devina</a>
+      <a class="brand admin-brand" href="/" aria-label="Kantin Devina, kembali ke website">
+        <img src="/favicon.ico" width="32" height="32" alt="">
+        Kantin Devina
+      </a>
       <button id="logout" class="button outline" type="button" hidden>Keluar</button>
     </div>
   </header>
   <main class="wrap section" id="utama" tabindex="-1">
-    <h1 class="admin-title">Admin Kantin Devina</h1>
-    <p id="auth-status" class="status" role="status">Memeriksa sesi…</p>
-    <form id="login" class="editor" hidden>
-      <h2>Masuk</h2>
-      <label>Email<input name="email" type="email" maxlength="254" autocomplete="username" required></label>
-      <label>Kata sandi<input name="password" type="password" autocomplete="current-password" required></label>
-      <button class="button" type="submit">Masuk</button>
-    </form>
+    <section id="auth-view" class="auth-view" aria-labelledby="login-title">
+      <div class="auth-illustration" aria-hidden="true">
+        <div class="plate"><i></i><i></i><i></i></div>
+      </div>
+      <div class="auth-panel">
+        <h1 id="login-title">Masuk ke panel admin</h1>
+        <p class="auth-intro">Gunakan email dan kata sandi akun admin Kantin Devina.</p>
+        <p id="auth-status" class="status auth-status" role="status" aria-atomic="true">Memeriksa sesi…</p>
+        <form id="login" class="auth-form" aria-labelledby="login-title" hidden>
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" inputmode="email" maxlength="254"
+            autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          <label for="login-password">Kata sandi</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="button auth-submit" type="submit">Masuk</button>
+        </form>
+      </div>
+    </section>
     <div id="cms" hidden>
+      <h1 id="dashboard-title" class="admin-title" tabindex="-1">Admin Kantin Devina</h1>
       <dl id="stats" class="stats" aria-label="Ringkasan dashboard"></dl>
       <nav class="filters" id="sections" aria-label="Bagian pengelolaan"></nav>
       <p id="cms-status" class="status" role="status" tabindex="-1" hidden></p>
