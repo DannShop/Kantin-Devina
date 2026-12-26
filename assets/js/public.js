@@ -1,11 +1,10 @@
 import { developerSocialUrl, developerWhatsAppNumber } from "./config.js";
-import { connect, readRows, mediaUrl, httpsUrl, status, element, SETTINGS_ID } from "./shared.js";
+import { connect, readRows, formatPrice, mediaUrl, httpsUrl, status, element, SETTINGS_ID } from "./shared.js";
 
 const find = (id) => document.getElementById(id);
 const menuStatus = find("menu-status");
 const promoStatus = find("promo-status");
 const settingsStatus = find("settings-status");
-const idr = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 2 });
 
 function card(client, record, folder, content) {
   const article = element("article", "", "card");
@@ -26,9 +25,38 @@ function card(client, record, folder, content) {
 }
 
 function priceText(menu) {
-  if (menu.price_type === "fixed" && menu.price != null) return idr.format(menu.price);
+  if (menu.price_type === "fixed" && menu.price != null) return formatPrice(menu.price);
   if (menu.price_type === "contact") return "Tanyakan harga ke petugas kantin.";
   return "Harga menyesuaikan lauk dan porsi";
+}
+
+function menuCard(client, menu, category) {
+  const meta = element("div", "", "card-meta");
+  meta.append(element("span", category), element("span",
+    menu.is_available ? "Tersedia" : "Habis", menu.is_available ? "tag" : "tag sold"));
+  return card(client, menu, "menus", [
+    meta,
+    element(menuStatus ? "h2" : "h3", menu.name),
+    ...(menu.description ? [element("p", menu.description)] : []),
+    element("p", priceText(menu), "price"),
+  ]);
+}
+
+async function showHighlights(client) {
+  const { data, error } = await client.from("menus")
+    .select("name,description,image_path,price,price_type,is_available,menu_categories(name)")
+    .eq("is_available", true).order("sort_order").order("id").limit(3);
+  if (error) throw error;
+  if (!data.length) return;
+  find("highlights").replaceChildren(...data.map(menu => menuCard(client, menu, menu.menu_categories?.name)));
+  find("menu").hidden = false;
+  const featured = data.find(menu => menu.image_path);
+  const src = mediaUrl(client, featured?.image_path, "menus");
+  if (!src) return;
+  const photo = element("img");
+  photo.alt = featured.name;
+  photo.addEventListener("load", () => find("cover").replaceChildren(photo), { once: true });
+  photo.src = src;
 }
 
 async function showMenus(client) {
@@ -38,6 +66,7 @@ async function showMenus(client) {
   ]);
   const filters = find("menu-filters");
   const list = find("menu-list");
+  const names = new Map(categories.map(category => [category.id, category.name]));
   const options = [{ id: null, name: "Semua" }, ...categories];
   const buttons = options.map(({ id, name }) => {
     const button = element("button", name);
@@ -49,13 +78,9 @@ async function showMenus(client) {
   function render(categoryId) {
     buttons.forEach((button, index) => button.setAttribute("aria-pressed", options[index].id === categoryId));
     const filtered = categoryId ? menus.filter((menu) => menu.category_id === categoryId) : menus;
-    list.replaceChildren(...filtered.map((menu) => card(client, menu, "menus", [
-      element("span", menu.is_available ? "Tersedia" : "Habis", menu.is_available ? "tag" : "tag sold"),
-      element("h3", menu.name),
-      ...(menu.description ? [element("p", menu.description)] : []),
-      element("p", priceText(menu)),
-    ])));
-    status(menuStatus, filtered.length ? `${filtered.length} menu ditampilkan.` : "Belum ada menu untuk ditampilkan.");
+    list.replaceChildren(...filtered.map(menu => menuCard(client, menu, names.get(menu.category_id))));
+    const emptyMessage = categoryId ? "Belum ada menu di kategori ini." : "Belum ada menu untuk ditampilkan.";
+    status(menuStatus, filtered.length ? filtered.length + " menu ditampilkan." : emptyMessage);
   }
 
   filters.replaceChildren(...buttons);
@@ -117,10 +142,11 @@ async function showSettings(client) {
     document.querySelectorAll("[data-business]").forEach((node) => { node.textContent = data.business_name; });
     if (settingsStatus) {
       document.title = data.business_name + " | Kantin Prasmanan Pontianak";
-      find("tagline").textContent = data.tagline;
+      const tagline = find("tagline");
+      if (tagline.textContent !== data.tagline) tagline.textContent = data.tagline;
       find("description").textContent = data.about_description;
       find("address").textContent = data.address;
-      find("hours").textContent = data.opening_hours.display;
+      document.querySelectorAll("[data-hours]").forEach(node => { node.textContent = data.opening_hours.display; });
       showMaps(data.google_maps_url);
     } else {
       document.title = "Menu | " + data.business_name;
@@ -164,6 +190,10 @@ async function init() {
     requests.push(showMenus(client).catch(() => status(menuStatus, "Katalog belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.", true)));
   }
   if (promoStatus) {
+    requests.push(showHighlights(client).catch(() => {
+      find("menu").hidden = false;
+      status(find("highlights-status"), "Pilihan menu belum dapat dimuat.", true);
+    }));
     requests.push(showPromos(client).catch(() => status(promoStatus, "Promo belum dapat dimuat.", true)));
   }
   await Promise.all(requests);

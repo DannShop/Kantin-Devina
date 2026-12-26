@@ -1,4 +1,4 @@
-import { connect, readRows, mediaUrl, httpsUrl, status, element, MEDIA_BUCKET, SETTINGS_ID } from "./shared.js";
+import { connect, readRows, formatPrice, mediaUrl, httpsUrl, status, element, MEDIA_BUCKET, SETTINGS_ID } from "./shared.js";
 
 const find = (id) => document.getElementById(id);
 const authView = find("auth-view");
@@ -10,12 +10,13 @@ const cmsStatus = find("cms-status");
 const content = find("content");
 const sections = find("sections");
 const stats = find("stats");
+const panelAction = find("panel-action");
 const photoTypes = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const maxPhotoSize = 5 * 1024 * 1024;
 const number = { type: "number", min: 0, max: 2147483647, step: 1, required: true };
-const slug = { name: "slug", label: "Slug (huruf kecil, angka, tanda hubung)", maxLength: 120, pattern: String.raw`[a-z0-9]+(?:\x2D[a-z0-9]+)*`, required: true };
+const slug = { name: "slug", label: "Slug", help: "Gunakan huruf kecil, angka, atau tanda hubung.", maxLength: 120, pattern: String.raw`[a-z0-9]+(?:\x2D[a-z0-9]+)*`, required: true };
 const name = { name: "name", label: "Nama", maxLength: 120, required: true };
-const sort = { ...number, name: "sort_order", label: "Urutan", defaultValue: 0 };
+const sort = { ...number, name: "sort_order", label: "Urutan tampil", help: "Angka kecil tampil lebih dulu.", defaultValue: 0 };
 const photo = {
   name: "photo",
   label: "Gambar",
@@ -61,7 +62,7 @@ const groups = {
       { name: "address", label: "Alamat", type: "textarea", maxLength: 600, required: true },
       { name: "opening_hours", label: "Jam operasional (sertakan zona waktu)", maxLength: 250, required: true },
       { ...url, name: "instagram_url", label: "Tautan Instagram (HTTPS)" },
-      { name: "whatsapp_number", label: "WhatsApp (kode negara dan nomor, tanpa + atau spasi)", type: "tel", pattern: "[1-9][0-9]{7,14}", maxLength: 15 },
+      { name: "whatsapp_number", label: "WhatsApp", help: "Sertakan kode negara, tanpa tanda + atau spasi.", type: "tel", pattern: "[1-9][0-9]{7,14}", maxLength: 15 },
       { ...url, name: "google_maps_url", label: "Tautan Google Maps (HTTPS)" },
     ],
   },
@@ -85,7 +86,10 @@ function showLogin(message, error = false) {
   adminId = null;
   viewVersion++;
   rows = null;
+  active = "menus";
+  find("panel-title").textContent = "Menu";
   cms.hidden = true;
+  panelAction.replaceChildren();
   content.replaceChildren();
   stats.replaceChildren();
   sections.replaceChildren();
@@ -114,6 +118,8 @@ async function refresh(message = "", warning = false) {
   } catch {
     rows = null;
     stats.replaceChildren();
+    sections.replaceChildren();
+    panelAction.replaceChildren();
     content.replaceChildren(button("Coba lagi", () => run(() => refresh())));
     status(cmsStatus, [message, "Data admin belum dapat dimuat."].filter(Boolean).join(" "), true);
   }
@@ -145,70 +151,145 @@ async function authorize(user) {
   await refresh();
 }
 
+function icon(id) {
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(namespace, "use");
+  use.setAttribute("href", "/assets/icons.svg#" + id);
+  svg.append(use);
+  return svg;
+}
+
+function bannerState(row, now) {
+  if (!row.is_active) return "Nonaktif";
+  if (row.end_at && Date.parse(row.end_at) <= now) return "Berakhir";
+  if (row.start_at && Date.parse(row.start_at) > now) return "Terjadwal";
+  return "Tayang";
+}
+
 function renderDashboard() {
   const now = Date.now();
-  const activeBanners = rows.banners.filter(({ is_active, start_at, end_at }) => is_active &&
-    (!start_at || Date.parse(start_at) <= now) && (!end_at || Date.parse(end_at) > now));
   const counts = [
-    ["Jumlah menu", rows.menus.length],
-    ["Menu tersedia", rows.menus.filter((row) => row.is_available).length],
-    ["Kategori", rows.menu_categories.length],
-    ["Banner aktif", activeBanners.length],
+    ["Jumlah menu", rows.menus.length, "menus"],
+    ["Menu tersedia", rows.menus.filter(row => row.is_available).length, "check"],
+    ["Kategori", rows.menu_categories.length, "menu_categories"],
+    ["Banner aktif", rows.banners.filter(row => bannerState(row, now) === "Tayang").length, "banners"],
   ];
-  stats.replaceChildren(...counts.map(([label, count]) => {
+  stats.replaceChildren(...counts.map(([label, count, symbol]) => {
     const tile = element("div");
-    tile.append(element("dt", label), element("dd", String(count)));
+    const term = element("dt", label);
+    term.prepend(icon(symbol));
+    tile.append(term, element("dd", String(count)));
     return tile;
   }));
 }
 
-function rowLabel(row) {
-  if (active === "menus") return row.name + (row.is_available ? " · Tersedia" : " · Habis");
-  if (active === "menu_categories") return row.name + (row.is_active ? " · Aktif" : " · Nonaktif");
-  return row.title + (row.is_active ? " · Diaktifkan" : " · Nonaktif");
+function selectSection(table) {
+  if (busy || table === active) return;
+  const editor = content.querySelector("form");
+  if (editor?.dataset.dirty && !window.confirm("Tinggalkan perubahan yang belum disimpan?")) return;
+  status(cmsStatus);
+  active = table;
+  renderSection();
+  find("panel-title").focus();
 }
 
 function renderSection() {
   sections.replaceChildren(...Object.entries(groups).map(([table, group]) => {
-    const item = button(group.title, () => {
-      status(cmsStatus);
-      active = table;
-      renderSection();
-      find("panel-title").focus();
-    });
+    const item = button(group.title, () => selectSection(table), "section-link");
+    item.prepend(icon(table));
     item.setAttribute("aria-pressed", String(table === active));
     return item;
   }));
-  find("panel-title").textContent = groups[active].title;
-  find("panel-title").tabIndex = -1;
+  panelAction.replaceChildren();
+  const title = groups[active].title;
+  find("panel-title").textContent = title;
   if (active === "site_settings") {
     renderEditor(rows.site_settings[0], false);
     return;
   }
 
   const missingCategories = active === "menus" && !rows.menu_categories.length;
-  const add = button("Tambah " + groups[active].title.toLowerCase(), () => renderEditor(), "");
-  add.disabled = missingCategories;
-  content.replaceChildren(add);
-  if (missingCategories) content.append(element("p", "Tambahkan kategori sebelum membuat menu.", "status"));
+  const add = button(missingCategories ? "Buat kategori" : "Tambah " + title.toLowerCase(), () => {
+    if (missingCategories) selectSection("menu_categories");
+    renderEditor();
+  }, "");
+  add.prepend(icon("add"));
   if (!rows[active].length) {
-    content.append(element("p", "Belum ada data.", "status"));
+    const empty = element("div", "", "empty");
+    empty.append(icon(active), element("h3", "Belum ada " + title.toLowerCase()));
+    if (missingCategories) empty.append(element("p", "Buat kategori pertama untuk mengelompokkan menu kantin."));
+    empty.append(add);
+    content.replaceChildren(empty);
     return;
   }
+
+  panelAction.append(add);
   const list = element("ul", "", "records");
+  const categoryNames = new Map(rows.menu_categories.map(row => [row.id, row.name]));
+  const menuCounts = new Map();
+  if (active === "menu_categories") {
+    for (const menu of rows.menus) {
+      menuCounts.set(menu.category_id, (menuCounts.get(menu.category_id) || 0) + 1);
+    }
+  }
+  const now = Date.now();
   for (const row of rows[active]) {
     const item = element("li", "", "record");
+    const label = row.name || row.title;
+    const thumb = element("div", "", "thumb");
+    thumb.append(icon(active));
+    const src = mediaUrl(client, row.image_path, active);
+    if (src) {
+      const image = element("img");
+      image.alt = "";
+      image.loading = "lazy";
+      image.addEventListener("error", () => image.remove(), { once: true });
+      image.src = src;
+      thumb.append(image);
+    }
+    const info = element("div", "", "record-info");
+    info.append(element("strong", label));
+    let state;
+    if (active === "menus") {
+      state = row.is_available ? "Tersedia" : "Habis";
+      const price = row.price_type === "fixed" ? formatPrice(row.price)
+        : row.price_type === "variable" ? "Harga variabel" : "Tanyakan harga";
+      info.append(element("small", [categoryNames.get(row.category_id), price].filter(Boolean).join(" · ")));
+    } else if (active === "menu_categories") {
+      state = row.is_active ? "Aktif" : "Nonaktif";
+      info.append(element("small", (menuCounts.get(row.id) || 0) + " menu"));
+    } else {
+      state = bannerState(row, now);
+      const schedule = [row.start_at && "Mulai " + formatSchedule(row.start_at),
+        row.end_at && "Hingga " + formatSchedule(row.end_at)].filter(Boolean);
+      info.append(element("small", schedule.join(" · ") || "Tanpa batas waktu"));
+    }
+    const badge = element("span", state, "tag");
+    if (["Habis", "Nonaktif", "Berakhir"].includes(state)) badge.classList.add("sold");
+    if (state === "Terjadwal") badge.classList.add("scheduled");
     const actions = element("div", "", "actions");
-    const label = rowLabel(row);
     const edit = button("Edit", () => renderEditor(row));
     const remove = button("Hapus", () => removeRecord(active, row), "danger");
+    edit.prepend(icon("edit"));
+    remove.prepend(icon("remove"));
     edit.setAttribute("aria-label", "Edit " + label);
     remove.setAttribute("aria-label", "Hapus " + label);
     actions.append(edit, remove);
-    item.append(element("strong", label), actions);
+    item.append(thumb, info, badge, actions);
     list.append(item);
   }
-  content.append(list);
+  content.replaceChildren(list);
+}
+
+const scheduleFormat = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short",
+});
+
+function formatSchedule(value) {
+  return scheduleFormat.format(new Date(value)) + " WIB";
 }
 
 function wibInput(value) {
@@ -220,7 +301,8 @@ function fieldNode(field, record) {
   if (field.name === "opening_hours") value = value.display ?? "";
   if (field.type === "datetime-local") value = wibInput(value);
   const type = field.type || "text";
-  const label = element("label", field.label);
+  const label = element("label", field.label + (field.required ? " *" : ""));
+  if (["textarea", "file"].includes(type) || field.options || field.maxLength > 150) label.className = "wide";
   const input = element(field.options ? "select" : type === "textarea" ? "textarea" : "input");
   if (input.tagName === "INPUT") input.type = type;
   input.name = field.name;
@@ -234,9 +316,14 @@ function fieldNode(field, record) {
   if (type === "file") input.accept = Object.keys(photoTypes).join(",");
   else if (type === "checkbox") input.checked = Boolean(value);
   else if (!field.options || value !== "") input.value = value;
-  label.append(input);
+  if (type === "checkbox") {
+    label.className = "check-field";
+    label.prepend(input);
+  } else {
+    label.append(input);
+  }
   if (field.help) {
-    const hint = element("span", field.help + " Format JPEG, PNG, atau WebP, maksimal 5 MB.", "field-hint");
+    const hint = element("span", field.help + (type === "file" ? " Format JPEG, PNG, atau WebP, maksimal 5 MB." : ""), "field-hint");
     hint.id = field.name + "-hint";
     input.setAttribute("aria-describedby", hint.id);
     label.append(hint);
@@ -247,15 +334,45 @@ function fieldNode(field, record) {
 function renderEditor(record, focus = true) {
   const table = active;
   const form = element("form", "", "editor");
-  const heading = element("h3", table === "site_settings" ? "Informasi bisnis" : record ? "Edit data" : "Tambah data");
-  heading.tabIndex = -1;
-  form.append(heading, ...groups[table].fields.map((field) => fieldNode(field, record)));
+  const heading = find("panel-title");
+  const title = groups[table].title.toLowerCase();
+  heading.textContent = table === "site_settings" ? "Pengaturan kantin" : (record ? "Edit " : "Tambah ") + title;
+  panelAction.replaceChildren();
+  status(cmsStatus);
+  form.addEventListener("input", () => { form.dataset.dirty = "true"; });
+  form.append(element("p", "* Wajib diisi", "required-note"));
+  const fieldGroups = {
+    menus: { name: "Detail menu", price_type: "Harga dan ketersediaan", photo: "Foto menu" },
+    menu_categories: { name: "Detail kategori" },
+    banners: { title: "Isi promo", cta_label: "Tombol promo", is_active: "Jadwal tayang", photo: "Gambar banner" },
+    site_settings: { business_name: "Profil kantin", address: "Lokasi dan jam buka", instagram_url: "Kontak dan tautan" },
+  };
+  let group;
+  for (const field of groups[table].fields) {
+    const legend = fieldGroups[table][field.name];
+    if (legend) {
+      group = element("fieldset");
+      group.append(element("legend", legend));
+      form.append(group);
+    }
+    group.append(fieldNode(field, record));
+  }
+  const slugInput = form.elements.namedItem("slug");
+  if (!record && slugInput) {
+    let customSlug = false;
+    slugInput.addEventListener("input", () => { customSlug = Boolean(slugInput.value); });
+    form.elements.namedItem("name").addEventListener("input", event => {
+      if (customSlug) return;
+      slugInput.value = event.target.value.toLowerCase().normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    });
+  }
   if (record?.image_path) {
     const image = element("img", "", "editor-preview");
     image.src = mediaUrl(client, record.image_path, table);
     image.alt = "Gambar saat ini";
     image.addEventListener("error", () => image.remove(), { once: true });
-    form.append(image, fieldNode({ name: "remove_photo", label: "Lepas gambar saat ini", type: "checkbox" }));
+    group.append(image, fieldNode({ name: "remove_photo", label: "Lepas gambar saat ini", type: "checkbox" }));
   }
   if (table === "menus") {
     const priceType = form.elements.namedItem("price_type");
@@ -269,14 +386,14 @@ function renderEditor(record, focus = true) {
     priceType.addEventListener("change", updatePrice);
     updatePrice();
   }
-  const actions = element("div", "", "actions");
-  const save = element("button", "Simpan", "button");
+  const actions = element("div", "", "actions editor-actions");
+  const save = element("button", record ? "Simpan perubahan" : "Simpan", "button");
   save.type = "submit";
   actions.append(save);
   if (table !== "site_settings") actions.append(button("Batal", () => {
     status(cmsStatus);
     renderSection();
-    content.querySelector("button:not(:disabled)")?.focus();
+    heading.focus();
   }));
   form.append(actions);
   form.addEventListener("submit", (event) => {
@@ -295,13 +412,14 @@ function inputValues(table, form) {
     const value = input.value.trim();
     if (input.required && !value) throw new Error(field.label + " wajib diisi.");
     if (input.type === "checkbox") payload[field.name] = input.checked;
-    else if (input.type === "number") payload[field.name] = input.disabled || value === "" ? null : Number(value);
+    else if (input.type === "number") payload[field.name] = value === "" ? null : Number(value);
     else if (input.type === "datetime-local") payload[field.name] = value ? new Date(value + "+07:00").toISOString() : null;
     else if (input.type === "url") {
       payload[field.name] = httpsUrl(value);
       if (value && !payload[field.name]) throw new Error(field.label + " harus berupa tautan HTTPS yang valid.");
     } else payload[field.name] = value || null;
   }
+  if (table === "menus" && payload.price_type !== "fixed") payload.price = null;
   if (table === "site_settings") payload.opening_hours = { display: payload.opening_hours };
   if (table === "banners") {
     if (Boolean(payload.cta_label) !== Boolean(payload.cta_url)) throw new Error("Isi teks dan tautan tombol bersama-sama.");

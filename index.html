@@ -20,11 +20,12 @@
   <a class="skip" href="#utama">Ke konten utama</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/">Kantin<span> Devina</span></a>
+      <a class="brand" href="/"><span class="mark"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#dish"></use></svg></span><span data-business>Kantin Devina</span></a>
       <nav aria-label="Navigasi utama">
+        <a href="/" aria-current="page">Beranda</a>
         <a href="/menu">Menu</a>
         <a href="#tentang">Tentang</a>
-        <a href="#lokasi">Lokasi</a>
+        <a href="#lokasi"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg>Lokasi</a>
       </nav>
     </div>
   </header>
@@ -32,16 +33,18 @@
     <section class="hero">
       <div class="wrap hero-inner">
         <div>
-          <p class="eyebrow">Kantin prasmanan · Pontianak</p>
-          <h1 id="tagline">Makan Enak, Hemat, dan Bebas Pilih.</h1>
-          <p class="hero-copy">Pilih lauk dan porsi sesuai selera di <span data-business>Kantin Devina</span>.</p>
+          <p class="eyebrow">Prasmanan di Pontianak</p>
+          <h1 id="tagline">Makan Enak, Hemat, dan <em>Bebas Pilih.</em></h1>
+          <p class="hero-copy">Pilih lauk dan atur porsi sesuai selera di <span data-business>Kantin Devina</span>.</p>
           <div class="actions">
-            <a class="button" href="/menu">Lihat menu <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7 7 7 7-7"/></svg></a>
-            <a class="button outline" href="#lokasi">Lihat lokasi <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></a>
+            <a class="button" href="/menu">Lihat menu <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></a>
+            <a class="button outline" href="#lokasi"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg> Lihat lokasi</a>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="plate"><i></i><i></i><i></i></div>
+        <div class="hero-art">
+          <div class="serving" aria-hidden="true"><div class="steam"><i></i><i></i><i></i></div><div class="dome"></div></div>
+          <div id="cover"></div>
+          <a class="hours-note" href="#lokasi"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#clock"></use></svg><span>Jam buka<strong data-hours>06.00–22.00 WIB</strong></span></a>
         </div>
       </div>
     </section>
@@ -51,10 +54,13 @@
         <h2 id="promo-title">Promo</h2>
         <div id="promo-list" class="grid"></div>
       </section>
-      <section id="menu" class="section" aria-labelledby="menu-title">
-        <h2 id="menu-title">Pilihan Menu</h2>
-        <p>Lihat pilihan lauk, status ketersediaan, dan informasi harga di katalog.</p>
-        <a class="button outline" href="/menu">Buka katalog menu</a>
+      <section id="menu" class="section highlights" aria-labelledby="menu-title" hidden>
+        <div class="section-heading">
+          <h2 id="menu-title">Pilihan menu</h2>
+          <a href="/menu">Semua menu <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></a>
+        </div>
+        <p id="highlights-status" class="status" role="status" hidden></p>
+        <div id="highlights" class="grid"></div>
       </section>
       <section id="tentang" class="section about" aria-labelledby="about-title">
         <div>
@@ -64,8 +70,8 @@
         <div>
           <p id="description">Kantin Devina adalah kantin prasmanan di Pontianak Selatan dengan pilihan lauk dan porsi sesuai selera.</p>
           <ul class="benefits">
-            <li>Bebas pilih lauk</li>
-            <li>Atur porsi sesuai selera</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg>Bebas pilih lauk</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg>Atur porsi sesuai selera</li>
           </ul>
         </div>
       </section>
@@ -73,11 +79,11 @@
         <div class="location-details">
           <p class="eyebrow">Informasi kunjungan</p>
           <h2 id="location-title">Lokasi &amp; Jam Buka</h2>
-          <h3>Alamat</h3>
+          <h3><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg> Alamat</h3>
           <address id="address">Jl. Letjen Soeprapto No. 19, RT 03/RW 34, Kelurahan Benua Melayu Darat, Kecamatan Pontianak Selatan, Kota Pontianak, Kalimantan Barat 78122</address>
-          <h3>Jam operasional</h3>
-          <p id="hours">06.00–22.00 WIB</p>
-          <a class="button outline" id="maps-link" hidden>Buka di Google Maps</a>
+          <h3><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#clock"></use></svg> Jam operasional</h3>
+          <p id="hours" data-hours>06.00–22.00 WIB</p>
+          <a class="button outline" id="maps-link" hidden>Buka di Google Maps <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#external"></use></svg></a>
           <p id="settings-status" class="status" role="status" hidden></p>
         </div>
         <iframe id="location-map" class="location-map" title="Peta alamat Kantin Devina di Google Maps"
@@ -87,7 +93,7 @@
   </main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <a class="brand" data-business href="/">Kantin Devina</a>
+      <a class="brand" href="/"><span class="mark"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#dish"></use></svg></span><span data-business>Kantin Devina</span></a>
       <nav id="contact-links" class="footer-links" aria-label="Kontak Kantin Devina" hidden></nav>
     </div>
     <div class="wrap">

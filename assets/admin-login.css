@@ -1,12 +1,6 @@
-.admin-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: .65rem;
-  min-height: 44px;
-}
-
 .auth-view {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 58rem);
   margin-inline: auto;
   border: 1px solid var(--line);
@@ -16,24 +10,9 @@
   box-shadow: 0 1.25rem 3rem #29282112;
 }
 
-.auth-illustration {
-  display: grid;
-  min-height: 10rem;
-  place-items: center;
-  padding: 1.3rem;
-  overflow: hidden;
-  background-color: var(--leaf);
-  background-image:
-    radial-gradient(ellipse at center, #234c36 10%, transparent 76%),
-    repeating-linear-gradient(0deg, #f8f5ee1c 0 1px, transparent 1px 2.25rem),
-    repeating-linear-gradient(90deg, #f8f5ee1c 0 1px, transparent 1px 2.25rem);
-}
-
-.auth-illustration .plate {
-  width: clamp(6.25rem, 34vw, 8rem);
-  border-width: .35rem;
-  box-shadow: 0 0 0 .65rem #f8f5ee25, 0 0 0 1.35rem #f8f5ee12, .65rem 1rem 1.5rem #142d2a80;
-}
+.auth-illustration { min-height: 10rem; }
+.auth-illustration .serving { width: 7rem; }
+.auth-illustration::before { border-radius: 0; }
 
 .auth-panel {
   display: grid;
@@ -70,6 +49,7 @@
 
 .auth-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .4rem;
 }
 
@@ -100,9 +80,5 @@
     min-height: 30rem;
   }
 
-  .auth-illustration .plate {
-    width: min(70%, 15rem);
-    border-width: .5rem;
-    box-shadow: 0 0 0 .85rem #f8f5ee25, 0 0 0 1.9rem #f8f5ee12, 1rem 1.25rem 2rem #142d2a80;
-  }
+  .auth-illustration .serving { width: min(66%, 16rem); }
 }

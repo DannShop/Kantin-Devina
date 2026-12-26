@@ -47,7 +47,7 @@ Kontak DannShop Digital Integrasi bersifat opsional. Untuk menampilkannya di kar
 | --- | --- | --- |
 | Menu | 1200 × 750 px (16:10) | Tempatkan hidangan di tengah agar bagian utama tetap terlihat pada kartu. |
 | Banner | 1600 × 900 px (16:9) | Sisakan ruang di tepi foto. Isi judul dan detail promo di CMS supaya terbaca pada layar kecil. |
-| Hero (gambar di samping judul utama) | 1200 × 900 px (4:3) | Jika ilustrasi CSS nanti diganti foto, pilih foto asli dengan subjek di tengah dan ruang di tepi untuk menyesuaikan layout ponsel dan desktop. |
+| Foto utama beranda | Mengikuti foto menu | Beranda menampilkan hingga tiga menu tersedia sesuai urutan tampil. Foto pertama yang ada di antara ketiganya juga muncul di samping judul. Posisikan objek utama di tengah agar tetap terlihat dalam bingkai lengkung. Jika foto belum tersedia, beranda memakai ilustrasi. |
 
 Crop gambar sebelum unggah bila komposisinya penting. Ukuran piksel di atas adalah rekomendasi. Kartu menu dan banner memotong tampilan dari tengah supaya proporsinya konsisten, dan file di Storage tetap memakai resolusi unggahan. Format yang diterima adalah JPEG, PNG, dan WebP hingga 5 MB.
 

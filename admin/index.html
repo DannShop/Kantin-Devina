@@ -10,24 +10,26 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="/assets/styles.css">
   <link rel="stylesheet" href="/assets/admin-login.css">
+  <link rel="stylesheet" href="/assets/admin.css">
 </head>
 <body>
   <a class="skip" href="#utama">Ke konten utama</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand admin-brand" href="/" aria-label="Kantin Devina, kembali ke website">
-        <img src="/favicon.ico" width="32" height="32" alt="">
-        Kantin Devina
-      </a>
-      <button id="logout" class="button outline" type="button" hidden>Keluar</button>
+      <a class="brand" href="/"><span class="mark"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#dish"></use></svg></span><span data-business>Kantin Devina</span></a>
+      <div class="admin-actions">
+        <a class="view-site" href="/" target="_blank" rel="noopener">Lihat situs <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#external"></use></svg></a>
+        <button id="logout" class="button outline" type="button" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#logout"></use></svg> Keluar</button>
+      </div>
     </div>
   </header>
   <main class="wrap section" id="utama" tabindex="-1">
     <section id="auth-view" class="auth-view" aria-labelledby="login-title">
       <div class="auth-illustration" aria-hidden="true">
-        <div class="plate"><i></i><i></i><i></i></div>
+        <div class="serving" aria-hidden="true"><div class="steam"><i></i><i></i><i></i></div><div class="dome"></div></div>
       </div>
       <div class="auth-panel">
+        <p class="eyebrow">Kantin Devina</p>
         <h1 id="login-title">Masuk ke panel admin</h1>
         <p class="auth-intro">Gunakan email dan kata sandi akun admin Kantin Devina.</p>
         <p id="auth-status" class="status auth-status" role="status" aria-atomic="true">Memeriksa sesi…</p>
@@ -44,12 +46,17 @@
     <div id="cms" hidden>
       <h1 id="dashboard-title" class="admin-title" tabindex="-1">Admin Kantin Devina</h1>
       <dl id="stats" class="stats" aria-label="Ringkasan dashboard"></dl>
-      <nav class="filters" id="sections" aria-label="Bagian pengelolaan"></nav>
-      <p id="cms-status" class="status" role="status" tabindex="-1" hidden></p>
-      <section class="section" aria-labelledby="panel-title">
-        <h2 id="panel-title"></h2>
-        <div id="content"></div>
-      </section>
+      <div class="workspace">
+        <nav id="sections" aria-label="Bagian pengelolaan"></nav>
+        <section class="work-panel" aria-labelledby="panel-title">
+          <div class="panel-bar">
+            <h2 id="panel-title" tabindex="-1">Menu</h2>
+            <div id="panel-action"></div>
+          </div>
+          <p id="cms-status" class="status" role="status" tabindex="-1" hidden></p>
+          <div id="content"></div>
+        </section>
+      </div>
     </div>
   </main>
   <script type="module" src="/assets/js/admin.js"></script>
