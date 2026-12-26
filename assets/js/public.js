@@ -115,10 +115,8 @@ function showMaps(configuredUrl) {
   const address = find("address").textContent.trim();
   const query = encodeURIComponent(address);
   link.href = httpsUrl(configuredUrl) || "https://www.google.com/maps/search/?api=1&query=" + query;
-  link.hidden = false;
   const embed = "https://www.google.com/maps?output=embed&q=" + query;
   if (map.src !== embed) map.src = embed;
-  map.hidden = false;
 }
 
 function showContactLinks(id, contacts) {
@@ -160,7 +158,6 @@ async function showSettings(client) {
 }
 
 async function init() {
-  if (settingsStatus) showMaps();
   showContactLinks("developer-links", [
     ["DannShop di media sosial", httpsUrl(developerSocialUrl)],
     ["Tanya via WhatsApp", whatsappUrl(developerWhatsAppNumber)],

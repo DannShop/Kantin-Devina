@@ -172,7 +172,7 @@ nav a:hover, .section-heading a:hover { text-decoration: underline; }
 }
 .hours-note strong { display: block; font-size: 1rem; }
 .hours-note .icon { font-size: 1.45rem; color: var(--rust); }
-.about, .location { display: grid; gap: 1.2rem; align-items: center; }
+.about, .location { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-items: center; }
 .about { background: var(--leaf); color: var(--cream); padding: clamp(1.55rem, 5vw, 4.5rem); border-radius: 1.6rem; }
 .about h2 { color: inherit; margin: 0; }
 .about .eyebrow, .benefits .icon { color: var(--gold); }
@@ -180,7 +180,15 @@ nav a:hover, .section-heading a:hover { text-decoration: underline; }
 .benefits li { display: flex; gap: .45rem; align-items: center; font-weight: 600; font-size: .92rem; }
 .location h3 { display: flex; align-items: center; gap: .5rem; margin: 1.5rem 0 .4rem; font-size: 1rem; }
 .location h3 .icon { color: var(--rust); }
-.location-map { width: 100%; height: clamp(17rem, 36vw, 25rem); border: 1px solid var(--line); border-radius: 1.4rem; background: var(--sage); }
+.location-map {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  height: clamp(17rem, 36vw, 25rem);
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  background: var(--sage);
+}
 address { font-style: normal; max-width: 52ch; }
 #maps-link { margin-top: .75rem; }
 
@@ -233,7 +241,7 @@ address { font-style: normal; max-width: 52ch; }
 @media (min-width: 50rem) {
   .hero-inner, .about, .location { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4vw; }
   .hero-art { justify-self: end; }
-  .location { grid-template-columns: 1fr 1.2fr; }
+  .location { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
   .developer-promo { grid-template-columns: 1fr auto; }
   .developer-actions { max-width: 20rem; justify-content: end; }
   #promo-list .card:only-child { grid-column: 1 / -1; flex-direction: row; align-items: center; }
