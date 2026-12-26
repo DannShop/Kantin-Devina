@@ -184,11 +184,15 @@ nav a:hover, .section-heading a:hover { text-decoration: underline; }
   display: block;
   min-width: 0;
   width: 100%;
-  height: clamp(17rem, 36vw, 25rem);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  min-height: 17rem;
+  max-height: 28rem;
   border: 1px solid var(--line);
   border-radius: 1.4rem;
   background: var(--sage);
 }
+.location-map:fullscreen { max-height: none; height: 100%; border-radius: 0; }
 address { font-style: normal; max-width: 52ch; }
 #maps-link { margin-top: .75rem; }
 

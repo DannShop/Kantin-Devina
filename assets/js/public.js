@@ -109,14 +109,9 @@ function whatsappUrl(number) {
   return /^[1-9][0-9]{7,14}$/.test(digits || "") ? "https://wa.me/" + digits : null;
 }
 
-function showMaps(configuredUrl) {
-  const link = find("maps-link");
-  const map = find("location-map");
-  const address = find("address").textContent.trim();
-  const query = encodeURIComponent(address);
-  link.href = httpsUrl(configuredUrl) || "https://www.google.com/maps/search/?api=1&query=" + query;
-  const embed = "https://www.google.com/maps?output=embed&q=" + query;
-  if (map.src !== embed) map.src = embed;
+function updateMapsLink(configuredUrl, address) {
+  const search = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address.trim());
+  find("maps-link").href = httpsUrl(configuredUrl) || search;
 }
 
 function showContactLinks(id, contacts) {
@@ -145,7 +140,7 @@ async function showSettings(client) {
       find("description").textContent = data.about_description;
       find("address").textContent = data.address;
       document.querySelectorAll("[data-hours]").forEach(node => { node.textContent = data.opening_hours.display; });
-      showMaps(data.google_maps_url);
+      updateMapsLink(data.google_maps_url, data.address);
     } else {
       document.title = "Menu | " + data.business_name;
     }

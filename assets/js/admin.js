@@ -63,7 +63,7 @@ const groups = {
       { name: "opening_hours", label: "Jam operasional (sertakan zona waktu)", maxLength: 250, required: true },
       { ...url, name: "instagram_url", label: "Tautan Instagram (HTTPS)" },
       { name: "whatsapp_number", label: "WhatsApp", help: "Sertakan kode negara, tanpa tanda + atau spasi.", type: "tel", pattern: "[1-9][0-9]{7,14}", maxLength: 15 },
-      { ...url, name: "google_maps_url", label: "Tautan Google Maps (HTTPS)" },
+      { ...url, name: "google_maps_url", label: "Tautan Google Maps (HTTPS)", help: "Tautan ini membuka Google Maps dari tombol lokasi. Peta di halaman memakai pin tersemat." },
     ],
   },
 };
